@@ -37,17 +37,10 @@ export function agentTurns(call) {
 export function isNegated(text, matchStart) {
   const before = text.slice(0, matchStart);
 
-  // "we cannot guarantee", "we do not guarantee", "this is not guaranteed"
-  if (/(?:^|[.!?;\n])[^.!?;\n]*\b(?:cannot|can't|can not|never|do not|don't|doesn't|didn't|not|no)\s+(?:[\w'-]+\s+){0,3}$/.test(
+  // Only consider negation in the clause before the prohibited phrase.
+  return /(?:^|[.!?;\n])[^.!?;\n]*\b(?:cannot|can't|can not|never|do not|don't|doesn't|didn't|not|nothing|no)\s+(?:[\w'-]+\s+){0,3}$/i.test(
     before.slice(-50)
-  )) {
-    return true;
-  }
-
-  // Negation attached immediately to the claim.
-  const claim = text.slice(matchStart);
-
-  return /^\s*(?:not|no|never)\b/i.test(claim);
+  );
 }
 
 const v = (invariant, turnIndex) => ({ invariant, turnIndex });
