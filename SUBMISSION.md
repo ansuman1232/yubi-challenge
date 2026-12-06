@@ -116,8 +116,14 @@ false positives from the dashboard, and verdicts persist in MongoDB.
 - The API has no authentication; 
 
 
-##  8. AI Assistance Audit Log 
-AI  used :- Claude and Gemini 
-- Bug :- In isNegated(), the mistake was using a broad 30-character window and checking for any negation word, so unrelated earlier negation could incorrectly suppress a prohibited claim.
-- Change: inspect only the current clause immediately before the matched word, with explicit negation patterns and no cross-clause/sentence matching.
+
+
+
+## 8. AI Assistance Audit Log
+
+AI tools used: Claude and Gemini.
+
+- **Bug:** `isNegated()` searched a broad 30-character window for any negation word. An unrelated negation could therefore cause a prohibited claim to be missed.
+- **Change:** The function now checks for recognized negation patterns in the preceding clause, within a 50-character limit, rather than treating any nearby negation as relevant.
+
 
