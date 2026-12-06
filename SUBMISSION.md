@@ -95,7 +95,7 @@ false positives from the dashboard, and verdicts persist in MongoDB.
   p99 ~33 us. Results hash `b43b5f91a2aa340f...`, identical inline and through BullMQ.
 - A full day of production traffic (100k calls) is about 2 s of one core.
 
-## 7. Limitations (stated plainly)
+## 7. Limitations
 - **Not verified in the authoring environment:** the Docker build, `docker-compose.yml`,
   and the MongoDB store. No Docker or MongoDB was available there. The MongoDB store is a
   thin layer (insert-if-absent upserts, `bulkWrite`, indexed queries) written to the same
@@ -114,3 +114,10 @@ false positives from the dashboard, and verdicts persist in MongoDB.
   The cue prefilter sends ~46% of calls to the judge, which would be costly with a real LLM
   until the cue list is tightened.
 - The API has no authentication; 
+
+
+##  8. AI Assistance Audit Log 
+AI  used :- Claude and Gemini 
+- Bug :- In isNegated(), the mistake was using a broad 30-character window and checking for any negation word, so unrelated earlier negation could incorrectly suppress a prohibited claim.
+- Change: inspect only the current clause immediately before the matched word, with explicit negation patterns and no cross-clause/sentence matching.
+

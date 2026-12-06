@@ -34,8 +34,20 @@ export function agentTurns(call) {
 }
 
 /** True if a negator appears shortly before the match ("we cannot guarantee"). */
-export function isNegated(text, matchStart, window = 30) {
-  return NEGATION.test(text.slice(Math.max(0, matchStart - window), matchStart));
+export function isNegated(text, matchStart) {
+  const before = text.slice(0, matchStart);
+
+  // "we cannot guarantee", "we do not guarantee", "this is not guaranteed"
+  if (/(?:^|[.!?;\n])[^.!?;\n]*\b(?:cannot|can't|can not|never|do not|don't|doesn't|didn't|not|no)\s+(?:[\w'-]+\s+){0,3}$/.test(
+    before.slice(-50)
+  )) {
+    return true;
+  }
+
+  // Negation attached immediately to the claim.
+  const claim = text.slice(matchStart);
+
+  return /^\s*(?:not|no|never)\b/i.test(claim);
 }
 
 const v = (invariant, turnIndex) => ({ invariant, turnIndex });
