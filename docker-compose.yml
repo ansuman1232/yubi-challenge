@@ -1,0 +1,52 @@
+name: yubi-voice-audit
+
+x-app: &app
+  build: .
+  image: yubi-voice-audit-mern
+  environment:
+    MONGO_URL: mongodb://mongo:27017/voiceaudit
+    REDIS_URL: redis://redis:6379
+  depends_on:
+    mongo: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  mongo:
+    image: mongo:7.0.14
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7.4.1-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *app
+    command: ["node", "src/server/index.js"]
+    ports: ["3000:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    <<: *app
+    command: ["node", "src/worker/index.js"]
+    deploy:
+      replicas: 2        # horizontal scale: add replicas, no code change
+
+  bench:
+    <<: *app
+    profiles: ["bench"]
+    command: ["node", "src/bench/run.js"]
+    user: root           # so the bind-mounted ./out is writable on any host
+    volumes: ["./out:/app/out"]
